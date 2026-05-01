@@ -1,0 +1,656 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Rival — Juventud · Deportivo Maldonado</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:       #0d1117;
+            --bg2:      #161b22;
+            --bg3:      #21262d;
+            --accent:   #f5c518;
+            --green:    #238636;
+            --text:     #e6edf3;
+            --muted:    #8b949e;
+            --border:   #30363d;
+            --orange:   #e67e22;
+            --blue:     #1f6feb;
+            --purple:   #7c3aed;
+            --red:      #da3633;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── HEADER ── */
+        .header {
+            background: linear-gradient(135deg, #0d1117 0%, #1a2744 100%);
+            border-bottom: 2px solid var(--accent);
+            padding: 1.75rem 3rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        .header-icon {
+            width: 58px; height: 58px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            background: transparent;
+        }
+        .header-icon img { width: 100%; height: 100%; object-fit: contain; }
+        .header-info h1 {
+            font-size: 1.3rem; font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 2px; text-transform: uppercase;
+        }
+        .header-info p { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+
+        /* ── NAVIGATION ── */
+        .nav {
+            display: flex;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 0 3rem;
+            overflow-x: auto;
+            gap: 0.25rem;
+        }
+        .nav-tab {
+            padding: 1rem 1.4rem;
+            cursor: pointer;
+            font-size: 0.78rem; font-weight: 600;
+            color: var(--muted);
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+            transition: all 0.2s;
+            text-transform: uppercase; letter-spacing: 0.8px;
+            user-select: none;
+        }
+        .nav-tab:hover { color: var(--text); }
+        .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+        .nav-hint {
+            display: none;
+            font-size: 0.65rem; color: var(--muted);
+            padding: 0.35rem 1rem;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+        @media (max-width: 860px) { .nav-hint { display: block; } }
+
+        /* ── SESSIONS ── */
+        .session { display: none; padding: 2.5rem 3rem; animation: fadeIn 0.3s ease; }
+        .session.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .session-tag {
+            font-size: 0.65rem; font-weight: 700;
+            color: var(--accent); text-transform: uppercase; letter-spacing: 3px;
+            margin-bottom: 0.4rem;
+        }
+        .session-title { font-size: 1.9rem; font-weight: 900; }
+        .session-note {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            font-size: 0.7rem; color: var(--muted);
+            background: var(--bg3); border: 1px solid var(--border);
+            border-radius: 6px; padding: 0.3rem 0.75rem;
+            margin-top: 0.6rem; letter-spacing: 0.3px; line-height: 1.5;
+        }
+        .session-note::before { content: '↕'; font-size: 0.65rem; opacity: 0.6; }
+        .session-desc {
+            font-size: 0.88rem; color: var(--muted);
+            margin-top: 0.75rem; max-width: 620px; line-height: 1.65;
+        }
+        .session-header { margin-bottom: 2.5rem; }
+
+        /* ── ZONA DE INICIACIÓN LAYOUT ── */
+        .s2-layout { display: grid; grid-template-columns: 210px 1fr; gap: 1.5rem; align-items: start; }
+        .concept-nav { display: flex; flex-direction: column; gap: 0.5rem; }
+        .concept-btn {
+            background: var(--bg2); border: 1px solid var(--border);
+            border-radius: 10px; padding: 1rem 1.25rem;
+            cursor: pointer; transition: all 0.2s; text-align: left;
+        }
+        .concept-btn:hover { border-color: var(--muted); }
+        .concept-btn.active { border-color: var(--accent); background: rgba(245,197,24,0.07); }
+        .concept-btn.empty  { opacity: 0.5; cursor: default; }
+        .concept-btn .cn-num { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+        .concept-btn .cn-name { font-size: 0.88rem; font-weight: 700; margin-top: 0.2rem; line-height: 1.3; }
+        .concept-btn .cn-count { font-size: 0.68rem; color: var(--muted); margin-top: 0.3rem; }
+        .concept-btn.active .cn-name { color: var(--accent); }
+        .concept-btn.empty  .cn-name { color: var(--muted); }
+
+        .s2-content { display: flex; flex-direction: column; gap: 1.25rem; }
+        .s2-desc {
+            background: var(--bg2); border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 10px 10px 0;
+            padding: 1rem 1.25rem;
+            font-size: 0.82rem; color: var(--muted); line-height: 1.7;
+        }
+        .s2-desc strong { color: var(--text); display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.35rem; }
+        .s2-body { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: start; }
+
+        /* ── VIDEO LIST ── */
+        .vlist { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+        .vlist-header {
+            padding: 0.65rem 1rem;
+            font-size: 0.65rem; font-weight: 700; color: var(--muted);
+            text-transform: uppercase; letter-spacing: 1px;
+            border-bottom: 1px solid var(--border); background: var(--bg3);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .vlist-empty {
+            padding: 2rem 1rem; text-align: center;
+            font-size: 0.8rem; color: var(--muted); font-style: italic;
+        }
+        .vl-item {
+            padding: 0.75rem 1rem; cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+        .vl-item:last-child { border-bottom: none; }
+        .vl-item:hover { background: var(--bg3); }
+        .vl-item.active { background: rgba(245,197,24,0.07); border-left: 3px solid var(--accent); padding-left: calc(1rem - 3px); }
+        .vl-num   { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 0.2rem; }
+        .vl-title { font-size: 0.78rem; font-weight: 600; color: var(--text); line-height: 1.4; margin-bottom: 0.3rem; }
+        .vl-tags  { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+        .vl-tag   { font-size: 0.6rem; padding: 0.1rem 0.45rem; border-radius: 4px; font-weight: 700; border: 1px solid; }
+
+        /* Tags de resultado */
+        .tag-ok  { border-color: #238636; color: #7ee787; }
+        .tag-no  { border-color: #6e3232; color: #c97b7b; }
+        /* Tags de tipo de juego */
+        .tag-dir { border-color: #1f6feb; color: #58a6ff; }
+        .tag-mix { border-color: #7c3aed; color: #a78bfa; }
+        .tag-sb  { border-color: #e67e22; color: #f0a060; }
+        .tag-bp  { border-color: #555;    color: #aaa;    }
+        /* Tags de contexto */
+        .tag-ab  { border-color: #0e7490; color: #67e8f9; }
+
+        /* ── VIDEO PLAYER ── */
+        .s2-player { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+        .s2-player-empty {
+            display: flex; align-items: center; justify-content: center;
+            aspect-ratio: 16/9; color: var(--muted);
+            font-size: 0.82rem; flex-direction: column; gap: 0.5rem;
+        }
+        .s2-player-empty .icon { font-size: 2rem; opacity: 0.35; }
+        .video-frame { width: 100%; aspect-ratio: 16/9; border: none; background: #000; display: block; }
+        .s2-video-title {
+            padding: 0.75rem 1rem; font-size: 0.75rem; font-weight: 600;
+            color: var(--muted); border-top: 1px solid var(--border);
+            line-height: 1.4; display: none;
+        }
+
+        /* ── STATS STRIP ── */
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem 1rem;
+            text-align: center;
+        }
+        .stat-card.c-red    { border-top-color: var(--red); }
+        .stat-card.c-blue   { border-top-color: var(--blue); }
+        .stat-card.c-orange { border-top-color: var(--orange); }
+        .stat-card.c-green  { border-top-color: var(--green); }
+        .stat-value {
+            font-size: 2rem; font-weight: 900;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 0.35rem;
+        }
+        .stat-value.red    { color: #ff7b7b; }
+        .stat-value.green  { color: #7ee787; }
+        .stat-value.muted  { color: var(--muted); }
+        .stat-label {
+            font-size: 0.65rem; font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase; letter-spacing: 1px;
+            line-height: 1.4;
+        }
+        .stat-sub {
+            font-size: 0.6rem; color: var(--muted);
+            margin-top: 0.2rem; opacity: 0.7;
+        }
+
+        /* ── RESUMEN BLOQUES ── */
+        .resumen-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 0.85rem;
+        }
+        .resumen-bloque {
+            background: var(--bg3);
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            font-size: 0.8rem; color: var(--muted); line-height: 1.65;
+        }
+        .resumen-bloque-label {
+            font-size: 0.6rem; font-weight: 700;
+            color: var(--accent); text-transform: uppercase;
+            letter-spacing: 1.2px; margin-bottom: 0.4rem;
+        }
+        @media (max-width: 860px) { .resumen-grid { grid-template-columns: 1fr; } }
+
+        /* ── ANÁLISIS OFENSIVO LAYOUT ── */
+        .sof-grid-top {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .sof-img-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .sof-img-card.full { grid-column: 1 / -1; }
+        .sof-card-header {
+            padding: 0.65rem 1rem;
+            font-size: 0.65rem; font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase; letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg3);
+        }
+        .sof-img-card img {
+            width: 100%; display: block;
+            filter: brightness(0.93) contrast(1.05);
+            padding: 0.75rem;
+            box-sizing: border-box;
+        }
+        @media (max-width: 860px) {
+            .stats-strip    { grid-template-columns: repeat(2, 1fr); }
+            .sof-grid-top   { grid-template-columns: 1fr; }
+            .sof-img-card.full { grid-column: auto; }
+        }
+
+        /* ── COMING SOON ── */
+        .coming-soon {
+            background: var(--bg2);
+            border: 1px dashed var(--border);
+            border-radius: 14px;
+            padding: 4rem; text-align: center; color: var(--muted);
+        }
+        .coming-soon .cs-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+        .coming-soon h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--text); }
+        .coming-soon p  { font-size: 0.85rem; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 860px) {
+            .s2-layout { grid-template-columns: 1fr; }
+            .s2-body   { grid-template-columns: 1fr; }
+            .header    { flex-wrap: wrap; padding: 1.25rem 1.5rem; }
+            .session   { padding: 1.5rem; }
+            .nav       { padding: 0 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     HEADER
+══════════════════════════════════════ -->
+<header class="header">
+    <div class="header-icon">
+        <img src="assets/deportivo_maldonado_logo.png" alt="Deportivo Maldonado">
+    </div>
+    <div class="header-info">
+        <h1>Análisis Rival — Juventud</h1>
+        <p>Deportivo Maldonado · Apertura 2026</p>
+    </div>
+</header>
+
+<!-- ══════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════ -->
+<nav class="nav">
+    <div class="nav-tab active" onclick="showSession('s2', this)">Zona de Iniciación</div>
+    <div class="nav-tab"       onclick="showSession('sof', this)">Fase Defensiva</div>
+</nav>
+<div class="nav-hint">← Deslizá para ver todas las secciones →</div>
+
+<!-- ══════════════════════════════════════
+     ZONA DE INICIACIÓN
+══════════════════════════════════════ -->
+<div id="s2" class="session active">
+    <div class="session-header">
+        <h2 class="session-title">Zona de Iniciación</h2>
+        <div class="session-note">
+            La numeración de cada acción corresponde al orden cronológico en que se produjeron durante el partido.
+        </div>
+        <p class="session-desc">
+            Análisis de la organización ofensiva de Juventud en zona de iniciación ante las diferentes formas de defender de Boston River.
+        </p>
+    </div>
+
+    <div class="s2-layout">
+
+        <nav class="concept-nav" id="concept-nav"></nav>
+
+        <div class="s2-content">
+            <div class="s2-desc" id="s2-desc"></div>
+            <div class="s2-body">
+                <div class="vlist" id="s2-vlist"></div>
+                <div class="s2-player" id="s2-player">
+                    <div class="s2-player-empty" id="s2-player-empty">
+                        <div class="icon">▶</div>
+                        <span>Seleccioná un video</span>
+                    </div>
+                    <iframe class="video-frame" id="s2-frame" src=""
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen style="display:none;"></iframe>
+                    <div class="s2-video-title" id="s2-video-title"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ANÁLISIS OFENSIVO
+══════════════════════════════════════ -->
+<div id="sof" class="session">
+    <div class="session-header">
+        <h2 class="session-title">Fase Defensiva</h2>
+    </div>
+    <!-- Stats strip -->
+    <div class="stats-strip">
+        <div class="stat-card c-red">
+            <div class="stat-value red">0</div>
+            <div class="stat-label">Goles de Boston River</div>
+            <div class="stat-sub">Resultado final 0 – 3</div>
+        </div>
+        <div class="stat-card c-blue">
+            <div class="stat-value">6</div>
+            <div class="stat-label">Disparos al arco</div>
+            <div class="stat-sub">Atajadas + bloqueados + afuera</div>
+        </div>
+        <div class="stat-card c-orange">
+            <div class="stat-value">80%</div>
+            <div class="stat-label">Remates desde Zona 14</div>
+            <div class="stat-sub">Área central</div>
+        </div>
+        <div class="stat-card c-green">
+            <div class="stat-value green">0%</div>
+            <div class="stat-label">Efectividad del rival</div>
+            <div class="stat-sub">En todas las combinaciones</div>
+        </div>
+    </div>
+
+    <!-- Referencia -->
+    <div class="s2-desc" style="max-width:900px; margin-bottom:1.5rem; border-left-color: var(--blue);">
+        <strong style="color:var(--blue);">Referencia de los datos</strong>
+        Datos correspondientes a cómo Boston River atacó a Juventud. Permiten observar desde qué zonas, en qué fases y con qué tipos de asistencia intentó progresar el rival hacia el arco — y cómo Juventud lo neutralizó en cada caso.
+    </div>
+
+    <!-- Resumen estructurado -->
+    <div class="s2-desc" style="max-width:900px; margin-bottom:2rem;">
+        <strong>Resumen — Fase Defensiva de Juventud</strong>
+        <div class="resumen-grid">
+            <div class="resumen-bloque">
+                <div class="resumen-bloque-label">Resultados</div>
+                Boston River no logró convertir ningún gol (0–3). El 80% de los remates llegaron desde Zona 14: el equipo pudo ingresar al área central, pero todos los disparos fueron atajados, bloqueados o se fueron afuera.
+            </div>
+            <div class="resumen-bloque">
+                <div class="resumen-bloque-label">Fases de ataque</div>
+                Ataque organizado y balón parado se repartieron el 80% de las acciones (40% cada uno), con un 20% desde transición D→A. La alta proporción de pelota quieta indica que Juventud cedió esas situaciones pero las neutralizó con eficacia.
+            </div>
+            <div class="resumen-bloque">
+                <div class="resumen-bloque-label">Origen y tipo de pase</div>
+                Los pases previos a los remates llegaron principalmente desde half-spaces y Zona 14, con centros desde las líneas de fondo. El pase al espacio y el pase filtrado fueron los tipos dominantes, revelando la intención de atacar la espalda defensiva de Juventud — sin resultado.
+            </div>
+            <div class="resumen-bloque">
+                <div class="resumen-bloque-label">Distribución temporal</div>
+                La presión ofensiva de Boston River se concentró en los bloques 1–15, 31–45 y 76–90, con tramos intermedios de baja intensidad. Juventud sostuvo el resultado en los momentos de mayor exigencia.
+            </div>
+        </div>
+    </div>
+
+    <!-- Imágenes -->
+    <div class="sof-grid-top" style="max-width:900px;">
+
+        <div class="sof-img-card">
+            <div class="sof-card-header">Remates al arco · Atajadas + Palos</div>
+            <img src="assets/remates-al-arco.png" alt="Remates al arco atajados">
+        </div>
+
+        <div class="sof-img-card">
+            <div class="sof-card-header">Pases y asistencias · Sin gol</div>
+            <img src="assets/pases-asistencias.png" alt="Pases y asistencias sin goles">
+        </div>
+
+        <div class="sof-img-card full">
+            <div class="sof-card-header">Zona de remate · Zona de origen de pase</div>
+            <img src="assets/zona-remate-origen-pase.png" alt="Zona de remate y zona de origen de pase">
+        </div>
+
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+
+    // ─────────────────────────────────────────────────────
+    //  DATOS — ZONA DE INICIACIÓN
+    //  Partido de referencia: Boston River vs. Juventud
+    //  Numeración = orden cronológico de aparición en el partido
+    // ─────────────────────────────────────────────────────
+
+    const conceptos = [
+
+        // ── IGUALDAD NUMÉRICA ──────────────────────────────
+        {
+            id: 'igualdad',
+            num: '01',
+            nombre: 'Igualdad Numérica',
+            desc: '<strong>Lectura táctica</strong>Situaciones en las que Boston River igualó numéricamente a Juventud en zona de iniciación. Con 16 registros, es el concepto más frecuente del partido. Juventud recurrió principalmente al juego directo y al saque de banda como herramientas de salida, con un alto porcentaje de acciones sin éxito. Solo la acción 7 (saque de banda ofensiva) resultó exitosa. El juego mixto corto-largo también fue intentado en varias ocasiones pero sin resultado. Patrón clave: ante la igualdad numérica de Boston River, Juventud no encontró mecanismos consistentes para progresar y recurrió al juego directo como salida de emergencia.',
+            videos: [
+                { num:  1, id: '_Jyc7MsJg8A', titulo: 'Desde inicio y saque de banda',                          tags: ['S. Banda'] },
+                { num:  2, id: '-Kz8cbrjPro', titulo: 'Desde saque de banda · carril exterior',                  tags: ['S. Banda'] },
+                { num:  3, id: 'yEnDYt3zddM', titulo: 'Desde inicio · J. directo + S. banda · sin éxito',        tags: ['J. Directo', 'S. Banda', 'Sin Éxito'] },
+                { num:  4, id: 'bgkUtgkF1XM', titulo: 'Desde inicio · juego directo · sin éxito',                tags: ['J. Directo', 'Sin Éxito'] },
+                { num:  7, id: 'TakmPJhp86c', titulo: 'Saque de banda ofensiva · exitosa',                       tags: ['S. Banda', 'Exitosa'] },
+                { num:  8, id: 'nYf8nXOjb0k', titulo: 'J. directo sin éxito · saque de banda sin éxito',         tags: ['J. Directo', 'S. Banda', 'Sin Éxito'] },
+                { num:  9, id: 'ONA-G7uGSuY', titulo: 'Juego mixto corto · optimizando carril exterior',         tags: ['J. Mixto'] },
+                { num: 11, id: 'WAmEHFXUV3Y', titulo: 'Juego directo tras atajada · sin éxito',                  tags: ['J. Directo', 'Sin Éxito'] },
+                { num: 13, id: 'I2sY1hl4yqs', titulo: 'Salida pelota parada · juego directo · sin éxito',        tags: ['Bal. Parado', 'J. Directo', 'Sin Éxito'] },
+                { num: 14, id: 'QgjrneoZIBY', titulo: 'Presión salida portería a banda · sin éxito',             tags: ['J. Directo', 'Sin Éxito'] },
+                { num: 16, id: 'hWC6S-B_0dM', titulo: 'Juego directo desde el arco · sin éxito',                 tags: ['J. Directo', 'Sin Éxito'] },
+                { num: 18, id: 'nwY3X69i3Qw', titulo: 'S. banda · juego mixto corto-largo · sin éxito',          tags: ['S. Banda', 'J. Mixto', 'Sin Éxito'] },
+                { num: 19, id: '8-USJQbZg04', titulo: 'Salida arquero · balón directo carril central · sin éxito',tags: ['J. Directo', 'Sin Éxito'] },
+                { num: 20, id: 'd6OCpFfFaMg', titulo: 'S. banda · progresión banda izq. · sin éxito',            tags: ['S. Banda', 'Sin Éxito'] },
+                { num: 22, id: 'CuFNFf1w8bc', titulo: 'S. banda zona def. · progresión carril ext. · sin éxito', tags: ['S. Banda', 'Sin Éxito'] },
+                { num: 23, id: 'siJz4p7ty3A', titulo: 'Eq. abierto · juego mixto corto-largo · sin éxito',       tags: ['Eq. Abierto', 'J. Mixto', 'Sin Éxito'] },
+            ]
+        },
+
+        // ── JUGADOR LIBRE ──────────────────────────────────
+        {
+            id: 'jugador-libre',
+            num: '02',
+            nombre: 'Jugador Libre',
+            desc: '<strong>Lectura táctica</strong>No se registraron situaciones en las que Boston River dejara un jugador de Juventud libre en zona de iniciación durante este partido. Boston River mantuvo cobertura sobre todos los jugadores de Juventud en esa zona de forma consistente. La ausencia de registros es un dato relevante: Boston River no generó superioridades numéricas propias que Juventud pudiera explotar desde la salida.',
+            videos: []
+        },
+
+        // ── INTERMEDIAS ────────────────────────────────────
+        {
+            id: 'intermedias',
+            num: '03',
+            nombre: 'Intermedias',
+            desc: '<strong>Lectura táctica</strong>Situaciones en las que Boston River dejó espacios entre sus líneas en zona de iniciación. Juventud intentó explotar esas intermedias principalmente con juego mixto corto-largo y juego directo. A partir de la acción 24 se concentran las situaciones de equipo abierto, lo que sugiere que Juventud tendió a abrir su estructura en tramos avanzados del partido. La acción 29 es el caso más destacado: Juventud logró una progresión en corto que llegó al área. Las acciones 24, 25 y 27 muestran el mismo intento repetido (equipo abierto · juego mixto corto-largo) sin resultado. Patrón clave: cuando Boston River ofreció intermedias, Juventud las identificó pero no logró capitalizarlas con regularidad.',
+            videos: [
+                { num:  6, id: '3EijeCNpoLs', titulo: 'Juego directo · vuelve a inicio',                                    tags: ['J. Directo'] },
+                { num: 10, id: 'DIl9SsrODCY', titulo: 'Salida en corto · busca juego directo · sin éxito',                  tags: ['J. Directo', 'Sin Éxito'] },
+                { num: 12, id: 'W2kwS9ult6Y', titulo: 'Balón parado · juego directo · sin éxito',                           tags: ['Bal. Parado', 'J. Directo', 'Sin Éxito'] },
+                { num: 15, id: 'zzOj0KZyYf4', titulo: 'Juego mixto corto · sin éxito',                                      tags: ['J. Mixto', 'Sin Éxito'] },
+                { num: 24, id: 'eAI6NZ7u310', titulo: 'Eq. abierto · juego mixto corto-largo · sin éxito',                  tags: ['Eq. Abierto', 'J. Mixto', 'Sin Éxito'] },
+                { num: 25, id: 'DN69bdgA6Vs', titulo: 'Eq. abierto · juego mixto corto-largo · sin éxito',                  tags: ['Eq. Abierto', 'J. Mixto', 'Sin Éxito'] },
+                { num: 26, id: '8V_uwU2QaVA', titulo: 'Eq. abierto · progresión carril der. · pérdida en carril central',   tags: ['Eq. Abierto', 'Sin Éxito'] },
+                { num: 27, id: 'ZhEBYm2KL3k', titulo: 'Eq. abierto · juego mixto al referente · sin éxito en 2ª jugada',    tags: ['Eq. Abierto', 'J. Mixto', 'Sin Éxito'] },
+                { num: 29, id: 'Wiz0ETHMMCQ', titulo: 'Eq. abierto · progresión en corto · ataca el área',                  tags: ['Eq. Abierto', 'Exitosa'] },
+                { num: 30, id: '6U6cEYVzW7Q', titulo: 'Eq. abierto · juego directo · referencia espacial carril ext.',      tags: ['Eq. Abierto', 'J. Directo'] },
+            ]
+        },
+
+        // ── BLOQUE PARTIDO ─────────────────────────────────
+        {
+            id: 'bloque-partido',
+            num: '04',
+            nombre: 'Bloque Partido',
+            desc: '<strong>Lectura táctica</strong>Situaciones en las que Boston River organizó su defensa con líneas en distintas alturas, generando un espacio entre bloques. En los 5 registros, Juventud no logró aprovechar esa brecha de forma efectiva. Los intentos incluyeron juego directo desde el arco y combinaciones hacia el carril exterior, sin resultado consistente. Patrón clave: ante el bloque partido de Boston River, Juventud no encontró el timing ni el mecanismo adecuado para explotar la separación entre líneas.',
+            videos: [
+                { num:  5, id: '2-mWdAIX6mE', titulo: 'Juego directo · sin éxito',                                       tags: ['J. Directo', 'Sin Éxito'] },
+                { num: 17, id: '6n_ExeF2cTc', titulo: 'Salida del arco · directo al carril ext. · sin éxito en 2ª',      tags: ['J. Directo', 'Sin Éxito'] },
+                { num: 21, id: 'c4NU8Ohb5UY', titulo: 'Salida arquero · progreso en corto · sin éxito',                  tags: ['J. Mixto', 'Sin Éxito'] },
+                { num: 28, id: 'DopoIYlresY', titulo: 'Eq. abierto · optimizar carril exterior · sin éxito',              tags: ['Eq. Abierto', 'Sin Éxito'] },
+                { num: 31, id: 'Ig_3vcXTcx4', titulo: 'Eq. abierto · saque de banda · carril exterior izq.',             tags: ['Eq. Abierto', 'S. Banda'] },
+            ]
+        }
+
+    ];
+
+    // ─────────────────────────────────────────────────────
+    //  TAG STYLES
+    // ─────────────────────────────────────────────────────
+    const tagClass = {
+        'Exitosa':    'tag-ok',
+        'Sin Éxito':  'tag-no',
+        'J. Directo': 'tag-dir',
+        'J. Mixto':   'tag-mix',
+        'S. Banda':   'tag-sb',
+        'Bal. Parado':'tag-bp',
+        'Eq. Abierto':'tag-ab',
+    };
+
+    // ─────────────────────────────────────────────────────
+    //  BUILD NAV
+    // ─────────────────────────────────────────────────────
+    function buildNav() {
+        const nav = document.getElementById('concept-nav');
+        conceptos.forEach((c, i) => {
+            const isEmpty = c.videos.length === 0;
+            const count = isEmpty ? 'Sin registros en este partido' : `${c.videos.length} video${c.videos.length > 1 ? 's' : ''}`;
+            const cls = i === 0 ? 'concept-btn active' : (isEmpty ? 'concept-btn empty' : 'concept-btn');
+            const onclick = isEmpty ? '' : `onclick="selectConcepto(${i}, this)"`;
+            nav.innerHTML += `
+                <div class="${cls}" id="cbtn-${i}" ${onclick}>
+                    <div class="cn-num">Concepto ${c.num}</div>
+                    <div class="cn-name">${c.nombre}</div>
+                    <div class="cn-count">${count}</div>
+                </div>`;
+        });
+    }
+
+    // ─────────────────────────────────────────────────────
+    //  SELECT CONCEPTO
+    // ─────────────────────────────────────────────────────
+    let conceptoActual = 0;
+
+    function selectConcepto(idx, el) {
+        document.querySelectorAll('.concept-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        conceptoActual = idx;
+
+        const c = conceptos[idx];
+        document.getElementById('s2-desc').innerHTML = c.desc;
+
+        const list = document.getElementById('s2-vlist');
+
+        if (c.videos.length === 0) {
+            list.innerHTML = `
+                <div class="vlist-header"><span>0 videos</span></div>
+                <div class="vlist-empty">Sin registros en este partido</div>`;
+        } else {
+            const sorted = [...c.videos].sort((a, b) => a.num - b.num);
+            list.innerHTML = `<div class="vlist-header"><span>${c.videos.length} video${c.videos.length > 1 ? 's' : ''}</span></div>`;
+            sorted.forEach((v, i) => {
+                const tags = v.tags.map(t => `<span class="vl-tag ${tagClass[t] || ''}">${t}</span>`).join('');
+                list.innerHTML += `
+                    <div class="vl-item" id="s2v-${i}" onclick="playVideo('${v.id}', '${v.titulo.replace(/'/g,"\\'")}', ${i})">
+                        <div class="vl-num">Acción ${v.num}</div>
+                        <div class="vl-title">${v.titulo}</div>
+                        <div class="vl-tags">${tags}</div>
+                    </div>`;
+            });
+        }
+
+        resetPlayer();
+    }
+
+    // ─────────────────────────────────────────────────────
+    //  PLAYER
+    // ─────────────────────────────────────────────────────
+    function resetPlayer() {
+        const frame = document.getElementById('s2-frame');
+        frame.src = '';
+        frame.style.display = 'none';
+        document.getElementById('s2-player-empty').style.display = 'flex';
+        document.getElementById('s2-video-title').style.display = 'none';
+    }
+
+    function playVideo(ytId, titulo, idx) {
+        document.querySelectorAll('.vl-item').forEach(i => i.classList.remove('active'));
+        const el = document.getElementById('s2v-' + idx);
+        if (el) el.classList.add('active');
+
+        const frame = document.getElementById('s2-frame');
+        frame.src = 'https://www.youtube.com/embed/' + ytId + '?rel=0&modestbranding=1&autoplay=1';
+        frame.style.display = 'block';
+        document.getElementById('s2-player-empty').style.display = 'none';
+
+        const t = document.getElementById('s2-video-title');
+        t.textContent = titulo;
+        t.style.display = 'block';
+    }
+
+    // ─────────────────────────────────────────────────────
+    //  INIT
+    // ─────────────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', () => {
+        buildNav();
+        const firstBtn = document.getElementById('cbtn-0');
+        if (firstBtn) selectConcepto(0, firstBtn);
+    });
+
+    function showSession(id, el) {
+        document.querySelectorAll('.session').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        el.classList.add('active');
+    }
+
+</script>
+</body>
+</html>
+
